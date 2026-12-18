@@ -1,0 +1,24 @@
+{
+  "name": "campusconnect-gateway-agent",
+  "version": "1.0.0-rc.1",
+  "private": true,
+  "description": "CampusConnect AI LED gateway agent: receives approved LED jobs from the backend and delivers them through controller adapters (Phase 9: mock/simulated adapter only).",
+  "type": "module",
+  "bin": {
+    "campusconnect-gateway": "src/index.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/index.js",
+    "check": "node src/index.js --check",
+    "test": "node --test --test-concurrency=1 test/units.test.js test/agent.test.js"
+  },
+  "dependencies": {
+    "socket.io-client": "^4.8.1"
+  },
+  "devDependencies": {
+    "socket.io": "^4.8.1"
+  }
+}

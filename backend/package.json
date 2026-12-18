@@ -1,0 +1,54 @@
+{
+  "name": "smart-campus-led-backend",
+  "version": "1.0.0-rc.1",
+  "description": "Smart Campus Communication & LED Automation Platform - backend API",
+  "type": "module",
+  "main": "src/server.js",
+  "private": true,
+  "engines": {
+    "node": ">=20.11"
+  },
+  "scripts": {
+    "dev": "nodemon src/server.js",
+    "start": "node src/server.js",
+    "seed": "node scripts/seed.js",
+    "seed:demo-users": "node scripts/seedDemoUsers.js",
+    "migrate:phase2": "node scripts/migrate-phase2.js",
+    "test": "node --test --test-concurrency=1",
+    "migrate:phase3": "node scripts/migrate-phase3.js",
+    "migrate:phase4": "node scripts/migrate-phase4.js",
+    "migrate:phase5": "node scripts/migrate-phase5.js",
+    "migrate:phase6": "node scripts/migrate-phase6.js",
+    "verify:phase7": "node scripts/verify-phase7-live.js",
+    "mock-erp": "node scripts/mock-erp-server.js",
+    "verify:phase8": "node scripts/verify-phase8-live.js",
+    "verify:phase9": "node scripts/verify-phase9-live.js",
+    "push:keys": "node scripts/generate-vapid-keys.js",
+    "verify:phase10": "node scripts/verify-phase10-live.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.2",
+    "compression": "^1.8.2",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.5",
+    "dotenv": "^16.5.0",
+    "express": "^5.1.0",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^8.15.0",
+    "morgan": "^1.10.0",
+    "socket.io": "^4.8.1",
+    "web-push": "^3.6.7",
+    "zod": "^3.25.0"
+  },
+  "devDependencies": {
+    "mongodb-memory-server": "^10.1.4",
+    "nodemon": "^3.1.10",
+    "socket.io-client": "^4.8.1",
+    "supertest": "^7.1.1"
+  },
+  "overrides": {
+    "mongodb": "6.22.0"
+  }
+}

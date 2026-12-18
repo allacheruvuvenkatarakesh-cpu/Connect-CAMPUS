@@ -1,0 +1,10 @@
+{
+  "_comment": "Which controller adapter serves which CampusConnect screen. Copy to controllers.json and replace the screen id (Screens → screen → id). Only installed adapters can be used; Phase 9 installs only the SIMULATED 'mock' adapter. Never put passwords here: use settings.secretEnv with a CONTROLLER_SECRET_* environment variable.",
+  "screens": {
+    "000000000000000000000000": {
+      "adapter": "mock",
+      "label": "Main gate scrolling board (SIMULATED)",
+      "settings": { "widthPx": 96, "heightPx": 16, "colorMode": "single_color" }
+    }
+  }
+}

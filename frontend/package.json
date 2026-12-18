@@ -1,0 +1,35 @@
+{
+  "name": "smart-campus-led-frontend",
+  "version": "1.0.0-rc.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "npm run test:unit && npm run test:components",
+    "e2e:phase10": "node e2e/phase10.e2e.mjs",
+    "test:unit": "node --test src/ai/speech.test.js src/ai/editorModel.test.js src/erp/erpMeta.test.js src/led/ledMeta.test.js src/mobile/mobile.test.js",
+    "test:components": "vitest run"
+  },
+  "dependencies": {
+    "@fontsource/noto-sans-telugu": "^5.3.1",
+    "axios": "^1.9.0",
+    "lucide-react": "^0.511.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "react-router-dom": "^7.6.0",
+    "socket.io-client": "^4.8.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.8",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
+    "@vitejs/plugin-react": "^4.5.0",
+    "jsdom": "^26.1.0",
+    "tailwindcss": "^4.1.8",
+    "vite": "^6.3.5",
+    "vite-plugin-pwa": "^1.0.0",
+    "vitest": "^3.2.7"
+  }
+}

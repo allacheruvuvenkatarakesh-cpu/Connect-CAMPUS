@@ -1,0 +1,44 @@
+# Manual deployment to a VPS running docker-compose.yml (docs/DEPLOYMENT.md, option A).
+# Runs only when started by hand AND the repository has these secrets:
+#   DEPLOY_HOST, DEPLOY_USER, DEPLOY_SSH_KEY (private key, deploy-only user), DEPLOY_PATH
+# The server keeps its own .env.production; no application secrets pass through GitHub.
+name: Deploy (VPS)
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Image tag to deploy (a released version, e.g. 1.0.0)'
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production   # add required reviewers to this environment in GitHub settings
+    steps:
+      - name: Check deployment secrets are configured
+        env:
+          HOST: ${{ secrets.DEPLOY_HOST }}
+        run: |
+          if [ -z "$HOST" ]; then echo "::error::DEPLOY_HOST is not set — deployment is not configured"; exit 1; fi
+      - name: Deploy over SSH (backup first, then pull and restart; health-checked)
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          username: ${{ secrets.DEPLOY_USER }}
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          script_stop: true
+          script: |
+            set -euo pipefail
+            cd "${{ secrets.DEPLOY_PATH }}"
+            ./deploy/scripts/backup.sh 14
+            git fetch --tags && git checkout "v${{ github.event.inputs.tag }}"
+            IMAGE_TAG="${{ github.event.inputs.tag }}" docker compose --env-file .env.production --profile https up -d --build
+            for i in $(seq 1 30); do
+              if docker compose --env-file .env.production exec -T backend node -e "fetch('http://127.0.0.1:5000/api/health/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"; then echo healthy; exit 0; fi
+              sleep 5
+            done
+            echo "Backend did not become ready — roll back with docs/OPERATIONS.md §4"; exit 1

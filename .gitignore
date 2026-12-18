@@ -1,0 +1,16 @@
+# Dependencies and build output
+node_modules/
+dist/
+coverage/
+# Secrets — never commit real environment files
+.env
+.env.*
+!.env.example
+!.env.production.example
+# Runtime data
+backend/uploads/
+backups/
+gateway-agent/data/
+gateway-agent/controllers.json
+frontend/e2e/screenshots/
+*.log

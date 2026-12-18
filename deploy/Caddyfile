@@ -1,0 +1,25 @@
+# Automatic HTTPS (Let's Encrypt) for CampusConnect. DOMAIN's DNS A/AAAA record must point here.
+{
+	email {$ACME_EMAIL}
+}
+
+{$DOMAIN} {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		-Server
+	}
+	# API and realtime go straight to the backend (one proxy hop: TRUST_PROXY=1).
+	@api path /api/* /socket.io/*
+	handle @api {
+		reverse_proxy backend:5000 {
+			header_up X-Request-Id {http.request.uuid}
+		}
+		request_body {
+			max_size 60MB
+		}
+	}
+	handle {
+		reverse_proxy frontend:8080
+	}
+}

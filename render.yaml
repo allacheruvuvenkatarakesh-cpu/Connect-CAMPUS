@@ -1,0 +1,37 @@
+# Render Blueprint — backend API only (frontend on Vercel, database on MongoDB Atlas).
+# See docs/DEPLOYMENT.md, option B. Secrets are entered in the Render dashboard (sync: false).
+# Use a paid, always-on instance: the API also runs the background worker (schedules, emergency
+# expiry, push notifications), which must not sleep. Uploads need a persistent disk.
+services:
+  - type: web
+    name: campusconnect-api
+    runtime: node
+    rootDir: backend
+    plan: starter
+    region: singapore
+    buildCommand: npm ci --omit=dev
+    startCommand: node src/server.js
+    healthCheckPath: /api/health/ready
+    autoDeploy: false
+    disk:
+      name: uploads
+      mountPath: /var/data/uploads
+      sizeGB: 5
+    envVars:
+      - { key: NODE_ENV, value: production }
+      - { key: NODE_VERSION, value: "22" }
+      - { key: UPLOAD_DIR, value: /var/data/uploads }
+      - { key: LOG_FORMAT, value: json }
+      - { key: TRUST_PROXY, value: "1" }
+      - { key: COOKIE_SECURE, value: "true" }
+      - { key: COOKIE_SAMESITE, value: none }
+      - { key: COLLEGE_TIMEZONE, value: Asia/Kolkata }
+      - { key: MONGODB_URI, sync: false }
+      - { key: JWT_SECRET, generateValue: true }
+      - { key: CORS_ORIGINS, sync: false }
+      - { key: OPENAI_API_KEY, sync: false }
+      - { key: ERP_ENCRYPTION_KEY, sync: false }
+      - { key: VAPID_PUBLIC_KEY, sync: false }
+      - { key: VAPID_PRIVATE_KEY, sync: false }
+      - { key: VAPID_SUBJECT, sync: false }
+      - { key: PUSH_ENCRYPTION_KEY, sync: false }

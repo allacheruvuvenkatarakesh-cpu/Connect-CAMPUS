@@ -1,0 +1,133 @@
+# CampusConnect AI — continuous integration.
+# Runs on every push and pull request: install, lint, type check, unit + integration tests
+# (backend tests start an in-memory MongoDB), component tests, production build, browser E2E,
+# Docker builds. No secrets are needed; nothing is deployed here.
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: '22'
+
+jobs:
+  lint-typecheck:
+    name: Lint and type check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '${{ env.NODE_VERSION }}'
+          cache: npm
+          cache-dependency-path: '**/package-lock.json'
+      - run: npm ci
+      - run: npm ci --prefix backend
+      - run: npm ci --prefix gateway-agent
+      - run: npm ci --prefix frontend
+      - run: npm run lint
+      - run: npm run typecheck
+
+  backend:
+    name: Backend unit + integration tests (MongoDB in memory)
+    runs-on: ubuntu-latest
+    env:
+      MONGOMS_VERSION: '7.0.24'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '${{ env.NODE_VERSION }}'
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - name: Cache MongoDB test binary
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/mongodb-binaries
+          key: mongodb-${{ runner.os }}-${{ env.MONGOMS_VERSION }}
+      - run: npm ci
+        working-directory: backend
+      - name: npm test (all suites, including database integration tests)
+        run: npm test
+        working-directory: backend
+      - name: Production dependency audit (report only — see docs/SECURITY_AUDIT.md for accepted items)
+        run: npm audit --omit=dev || true
+        working-directory: backend
+
+  gateway-agent:
+    name: Gateway agent tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '${{ env.NODE_VERSION }}'
+          cache: npm
+          cache-dependency-path: gateway-agent/package-lock.json
+      - run: npm ci && npm test
+        working-directory: gateway-agent
+
+  frontend:
+    name: Frontend tests, build and browser E2E
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '${{ env.NODE_VERSION }}'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+        working-directory: frontend
+      - name: Unit + component tests
+        run: npm test
+        working-directory: frontend
+      - name: Production build
+        run: npm run build
+        working-directory: frontend
+      - name: Bundle check (no secrets in the build)
+        working-directory: frontend
+        run: |
+          if grep -rEl 'sk-[A-Za-z0-9]{20,}|BEGIN (RSA|EC|OPENSSH) PRIVATE|mongodb(\+srv)?://[^"]*:[^"]*@' dist; then
+            echo "::error::Possible secret in the frontend bundle"; exit 1; fi
+      - name: Browser E2E (mobile PWA, mocked API)
+        working-directory: frontend
+        run: |
+          npm install --no-save puppeteer@24
+          npx vite preview --port 4173 --strictPort &
+          for i in $(seq 1 30); do curl -fs http://localhost:4173/m >/dev/null && break; sleep 1; done
+          node e2e/phase10.e2e.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: e2e-screenshots
+          path: frontend/e2e/screenshots
+          if-no-files-found: ignore
+
+  docker:
+    name: Docker images build
+    runs-on: ubuntu-latest
+    needs: [backend, frontend, gateway-agent]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Validate docker-compose.yml
+        run: |
+          cp .env.production.example .env.production
+          cp gateway-agent/.env.example gateway-agent/.env
+          docker compose --env-file .env.production --profile https --profile gateway config -q
+      - name: Build images (not pushed)
+        run: |
+          docker build -t campusconnect/backend:ci ./backend
+          docker build -t campusconnect/frontend:ci ./frontend
+          docker build -t campusconnect/gateway-agent:ci ./gateway-agent
