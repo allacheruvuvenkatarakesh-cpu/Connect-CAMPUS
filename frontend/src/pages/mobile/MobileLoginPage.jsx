@@ -1,6 +1,6 @@
 import { Eye, EyeOff, Languages, Loader2 } from 'lucide-react';
 import { useState } from 'react';
-import { Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../auth/useAuth.js';
 import { LANGUAGES } from '../../mobile/i18n.js';
 import { useMobile } from '../../mobile/MobileContext.js';
@@ -79,6 +79,9 @@ export default function MobileLoginPage() {
           {busy && <Loader2 className="h-5 w-5 animate-spin" aria-hidden />}
           {busy ? t('signingIn') : t('signIn')}
         </button>
+        <Link to="/m/signup" className="mt-6 block text-center text-sm font-semibold text-navy-700 dark:text-sky-400">
+          {t('noAccount')}
+        </Link>
       </form>
     </div>
   );

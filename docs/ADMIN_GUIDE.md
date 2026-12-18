@@ -13,6 +13,9 @@ Web app: `https://<your domain>/` · Mobile app: `https://<your domain>/m` (inst
 | LED Operator | Publish approved announcements to screens, schedules, emergency publishing, LED operations, hardware discovery |
 | Student / Viewer | Read published announcements (students: those meant for students), mobile app, notifications |
 
+## Student sign-up
+When `SIGNUP_ENABLED=true`, anyone with an address at `SIGNUP_ALLOWED_DOMAINS` can create a **Student** account at `/m/signup` (the role is fixed by the server; staff and other roles are still created only by a Super Admin). The email address is **not verified by a link**: someone who knows a student's college address could register it first. Remove such accounts in Users, and consider adding email verification before opening sign-up widely.
+
 ## First steps (Super Admin)
 1. Sign in with the seeded admin account and change the password (you are asked to).
 2. **Users → Add user** for each person, with role and **department** (needed for department targeting and HOD review). New users must change their password at first sign-in.

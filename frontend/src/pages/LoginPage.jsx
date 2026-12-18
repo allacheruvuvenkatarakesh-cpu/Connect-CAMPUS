@@ -1,6 +1,6 @@
 import { LogIn, MonitorPlay } from 'lucide-react';
 import { useState } from 'react';
-import { Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/useAuth.js';
 import { Button, Field, Notice, PasswordInput, TextInput, fieldErrors } from '../components/ui/Form.jsx';
 import { LoadingState } from '../components/ui/States.jsx';
@@ -102,7 +102,10 @@ export default function LoginPage() {
           </Button>
 
           <p className="text-center text-xs text-slate-500">
-            Accounts are created by the system administrator. Forgot your password? Ask your administrator to reset it.
+            Staff accounts are created by the system administrator. Forgot your password? Ask your administrator to reset it.
+          </p>
+          <p className="text-center text-sm">
+            <Link to="/m/signup" className="font-semibold text-navy-700 hover:underline">Student? Create an account with your college email</Link>
           </p>
         </form>
       </div>

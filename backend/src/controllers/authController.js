@@ -1,6 +1,8 @@
 import bcrypt from 'bcryptjs';
 import { env } from '../config/env.js';
 import { BCRYPT_ROUNDS, User } from '../models/User.js';
+import { Department } from '../models/index.js';
+import { emailDomainAllowed } from '../services/signupPolicy.js';
 import { recordAudit } from '../services/auditService.js';
 import {
   REFRESH_COOKIE_NAME,
@@ -98,6 +100,57 @@ export async function login(req, res) {
   await recordAudit(req, { action: 'auth.login', entityType: 'User', entityId: user._id, actor: user._id, message: 'Signed in' });
 
   return ok(res, await buildSession(req, res, user, { refreshToken: token }));
+}
+
+// GET /api/auth/signup-config  (public: what the sign-up form needs)
+export async function signupConfig(_req, res) {
+  if (!env.signup.enabled) return ok(res, { enabled: false, domains: [], departments: [] });
+  const departments = await Department.find({ isActive: true }).select('name code').sort({ code: 1 }).lean();
+  return ok(res, { enabled: true, domains: env.signup.domains, departments: departments.map((d) => ({ _id: d._id, name: d.name, code: d.code })) });
+}
+
+// POST /api/auth/signup  — student self sign-up with a college email address
+export async function register(req, res) {
+  if (!env.signup.enabled) throw new ApiError(403, 'SIGNUP_DISABLED', 'Sign-up is not available. Ask the college office for an account.');
+  const { name, email, password, department } = req.body;
+  if (!emailDomainAllowed(email, env.signup.domains)) {
+    await recordAudit(req, { action: 'auth.register', entityType: 'User', outcome: 'denied', message: 'Email domain not allowed', metadata: { domain: email.split('@')[1] } });
+    throw new ApiError(400, 'EMAIL_DOMAIN_NOT_ALLOWED', `Use your college email address (${env.signup.domains.map((d) => `@${d}`).join(' or ')})`, [
+      { field: 'email', message: `Use your college email address (${env.signup.domains.map((d) => `@${d}`).join(' or ')})` },
+    ]);
+  }
+  const problems = checkPassword(password, { email, name });
+  if (problems.length) throw new ApiError(400, 'WEAK_PASSWORD', 'Password does not meet the requirements', problems.map((m) => ({ field: 'password', message: m })));
+  let dept = null;
+  if (department) {
+    dept = await Department.findOne({ _id: department, isActive: true }).select('_id campus').lean();
+    if (!dept) throw ApiError.badRequest('Department not found', [{ field: 'department', message: 'Department not found' }]);
+  }
+  if (await User.exists({ email })) {
+    throw new ApiError(409, 'EMAIL_TAKEN', 'An account with this email already exists. Sign in, or ask the college office to reset your password.', [
+      { field: 'email', message: 'An account with this email already exists' },
+    ]);
+  }
+  let user;
+  try {
+    user = await User.create({
+      name,
+      email,
+      passwordHash: await User.hashPassword(password),
+      role: 'student', // never taken from the request
+      department: dept?._id ?? null,
+      campus: dept?.campus ?? null,
+      isActive: true,
+      mustChangePassword: false,
+      lastLoginAt: new Date(),
+    });
+  } catch (err) {
+    if (err?.code === 11000) throw new ApiError(409, 'EMAIL_TAKEN', 'An account with this email already exists.');
+    throw err;
+  }
+  await recordAudit(req, { action: 'auth.register', entityType: 'User', entityId: user._id, actor: user._id, message: `Student signed up (${email})`, metadata: { role: 'student', department: dept?._id ?? null } });
+  const { token } = await issueRefreshToken(user, { ip: req.ip, userAgent: req.get('user-agent') });
+  return res.status(201).json({ success: true, data: await buildSession(req, res, user, { refreshToken: token }) });
 }
 
 // POST /api/auth/refresh

@@ -706,6 +706,15 @@ Full description, payload rules and setup: [PHASE10.md](PHASE10.md). Every route
 
 ---
 
+# Student sign-up
+
+| Method | Path | Auth | Notes |
+|---|---|---|---|
+| GET | `/api/auth/signup-config` | public | `{ enabled, domains[], departments[{ _id, name, code }] }` |
+| POST | `/api/auth/signup` | public, 10/hour per IP | `{ name, email, password, department? }` → 201 session (like login) as **Student**; 400 `EMAIL_DOMAIN_NOT_ALLOWED` / `WEAK_PASSWORD`, 409 `EMAIL_TAKEN`, 403 `SIGNUP_DISABLED`. The admin-only `POST /api/auth/register` is unchanged. |
+
+---
+
 # Phase 11: health and monitoring
 
 | Method | Path | Auth | Response |

@@ -66,6 +66,12 @@ export const env = Object.freeze({
   displayAckTimeoutMs: int(process.env.DISPLAY_ACK_TIMEOUT_MS, isTest ? 400 : 4000),
   gatewayAckTimeoutMs: int(process.env.GATEWAY_ACK_TIMEOUT_MS, isTest ? 400 : 10000),
   apiRateLimit: int(process.env.API_RATE_LIMIT, 300),
+  // Student self sign-up (college email domains only). Off unless both are set.
+  signup: Object.freeze({
+    enabled: bool(process.env.SIGNUP_ENABLED, false),
+    domains: (process.env.SIGNUP_ALLOWED_DOMAINS || '').split(',').map((d) => d.trim().toLowerCase().replace(/^@/, '')).filter(Boolean),
+    rateLimitPerHour: int(process.env.SIGNUP_RATE_LIMIT_PER_HOUR, 10),
+  }),
   // Phase 11: operations
   trustProxy: int(process.env.TRUST_PROXY, 1),
   logFormat: ['dev', 'combined', 'json'].includes(process.env.LOG_FORMAT) ? process.env.LOG_FORMAT : isProduction ? 'json' : 'dev',
@@ -183,6 +189,9 @@ export function assertValidEnv() {
     problems.push('PUSH_ENCRYPTION_KEY must be 32 bytes (64 hex or 44 base64 characters) when push is enabled');
   }
   if (env.isProduction && env.push.provider === 'log') problems.push('PUSH_PROVIDER=log is for development only');
+  if (env.signup.enabled && !env.signup.domains.length) {
+    problems.push('SIGNUP_ENABLED=true needs SIGNUP_ALLOWED_DOMAINS (the college email domain, e.g. college.edu)');
+  }
   if (env.isProduction) {
     if (!process.env.MONGODB_URI) problems.push('MONGODB_URI is required in production');
     if (!env.cookieSecure) problems.push('COOKIE_SECURE must be true in production');

@@ -48,6 +48,7 @@ const ScheduleFormPage = lazy(() => import('./pages/schedules/ScheduleFormPage.j
 const MobileApp = lazy(() => import('./pages/mobile/MobileShell.jsx').then((m) => ({ default: m.MobileApp })));
 const MobileGuard = lazy(() => import('./pages/mobile/MobileShell.jsx').then((m) => ({ default: m.MobileGuard })));
 const MobileLoginPage = lazy(() => import('./pages/mobile/MobileLoginPage.jsx'));
+const MobileSignupPage = lazy(() => import('./pages/mobile/MobileSignupPage.jsx'));
 const MobileLanguagePage = lazy(() => import('./pages/mobile/MobileLanguagePage.jsx'));
 const MobileHomePage = lazy(() => import('./pages/mobile/MobileHomePage.jsx'));
 const MobileFeedPage = lazy(() => import('./pages/mobile/MobileFeedPage.jsx'));
@@ -72,6 +73,7 @@ export default function App() {
     <Routes>
       {/* Public */}
       <Route path="/login" element={<LoginPage />} />
+      <Route path="/signup" element={<Navigate to="/m/signup" replace />} />
       {/* Full-screen SIMULATED display pages: run on a TV/monitor without a user session.
           /display/main-gate, /display/cse, /display/auditorium …  (old /simulator/:id links still work) */}
       <Route path="/display/:slug" element={<LiveDisplayPage />} />
@@ -80,6 +82,7 @@ export default function App() {
       {/* Phase 10: mobile app (PWA start URL). Role screens are guarded again by the API. */}
       <Route path="/m" element={<MobileApp />}>
         <Route path="login" element={<MobileLoginPage />} />
+        <Route path="signup" element={<MobileSignupPage />} />
         <Route element={<MobileGuard />}>
           <Route index element={<MobileHomePage />} />
           <Route path="language" element={<MobileLanguagePage />} />

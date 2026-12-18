@@ -23,3 +23,13 @@ export const sensitiveAuthLimiter = rateLimit({
   skip: () => env.isTest,
   message: message('Too many requests. Please wait and try again.'),
 });
+
+/** Student self sign-up: a few accounts per IP per hour. */
+export const registerLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  limit: env.signup.rateLimitPerHour,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  skip: () => env.isTest,
+  message: message('Too many sign-up attempts from this network. Please try again later.'),
+});

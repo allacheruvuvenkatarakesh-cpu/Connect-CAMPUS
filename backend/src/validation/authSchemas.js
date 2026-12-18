@@ -26,6 +26,11 @@ const phone = z
 
 export const loginSchema = z.object({ email: emailSchema, password: passwordInput }).strict();
 
+/** Student self sign-up. Role is NOT accepted from the client: it is always "student". */
+export const registerSchema = z
+  .object({ name, email: emailSchema, password: passwordInput, department: objectId.optional() })
+  .strict();
+
 export const updateProfileSchema = z
   .object({ name: name.optional(), phone: phone.optional() })
   .strict()

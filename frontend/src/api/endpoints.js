@@ -7,6 +7,8 @@ export const healthApi = {
 
 export const authApi = {
   login: (email, password) => post('/auth/login', { email, password }),
+  signupConfig: (config) => get('/auth/signup-config', config),
+  signup: (body) => post('/auth/signup', body),
   logout: () => post('/auth/logout'),
   logoutAll: () => post('/auth/logout-all'),
   profile: (config) => get('/auth/profile', config),

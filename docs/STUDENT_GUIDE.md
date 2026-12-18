@@ -3,7 +3,7 @@
 ## Install (Android)
 1. Open **Chrome** and go to `https://<your college address>/m`.
 2. Tap the menu (⋮) → **Install app** (or **Add to Home screen**).
-3. Open **CampusConnect** from your home screen and sign in with the email and password from the college office. You must choose a new password the first time.
+3. Open **CampusConnect** from your home screen. Sign in, or tap **Student? Create an account** and register with your **college email address** (other addresses are refused). Accounts made by the college office must choose a new password the first time.
 4. Choose **English** or **తెలుగు**. You can change it later in **Me → Language**.
 
 iPhone: Safari → Share → **Add to Home Screen** (iOS 16.4 or newer is needed for notifications).
