@@ -1,5 +1,5 @@
 import { Suspense, lazy } from 'react';
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { PERM } from './auth/permissions.js';
 import { useAuth } from './auth/useAuth.js';
 import ProtectedRoute from './components/auth/ProtectedRoute.jsx';
@@ -47,8 +47,6 @@ const ScheduleFormPage = lazy(() => import('./pages/schedules/ScheduleFormPage.j
 // Phase 10: installable mobile app under /m (loaded on demand, separate from the web screens)
 const MobileApp = lazy(() => import('./pages/mobile/MobileShell.jsx').then((m) => ({ default: m.MobileApp })));
 const MobileGuard = lazy(() => import('./pages/mobile/MobileShell.jsx').then((m) => ({ default: m.MobileGuard })));
-const MobileLoginPage = lazy(() => import('./pages/mobile/MobileLoginPage.jsx'));
-const MobileSignupPage = lazy(() => import('./pages/mobile/MobileSignupPage.jsx'));
 const MobileLanguagePage = lazy(() => import('./pages/mobile/MobileLanguagePage.jsx'));
 const MobileHomePage = lazy(() => import('./pages/mobile/MobileHomePage.jsx'));
 const MobileFeedPage = lazy(() => import('./pages/mobile/MobileFeedPage.jsx'));
@@ -59,6 +57,12 @@ const MobileSettingsPage = lazy(() => import('./pages/mobile/MobileSettingsPage.
 const MobileManagePage = lazy(() => import('./pages/mobile/MobileManagePage.jsx'));
 const MobileApprovalsPage = lazy(() => import('./pages/mobile/MobileApprovalsPage.jsx'));
 const MobileLedPage = lazy(() => import('./pages/mobile/MobileLedPage.jsx'));
+
+/** Redirect that keeps the "come back to" page, so sign-in returns the user where they started. */
+function ForwardTo({ to }) {
+  const location = useLocation();
+  return <Navigate to={to} replace state={location.state} />;
+}
 
 /** Roles without a dashboard (students, viewers) use the mobile app (Phase 10). */
 function Home() {
@@ -72,8 +76,9 @@ export default function App() {
     <Suspense fallback={<LoadingState label="Loading page…" />}>
     <Routes>
       {/* Public */}
+      {/* One screen for everyone: sign in (all roles, admins included) and student sign-up */}
       <Route path="/login" element={<LoginPage />} />
-      <Route path="/signup" element={<Navigate to="/m/signup" replace />} />
+      <Route path="/signup" element={<LoginPage initialMode="signup" />} />
       {/* Full-screen SIMULATED display pages: run on a TV/monitor without a user session.
           /display/main-gate, /display/cse, /display/auditorium …  (old /simulator/:id links still work) */}
       <Route path="/display/:slug" element={<LiveDisplayPage />} />
@@ -81,8 +86,9 @@ export default function App() {
 
       {/* Phase 10: mobile app (PWA start URL). Role screens are guarded again by the API. */}
       <Route path="/m" element={<MobileApp />}>
-        <Route path="login" element={<MobileLoginPage />} />
-        <Route path="signup" element={<MobileSignupPage />} />
+        {/* Old mobile links go to the shared sign-in / sign-up screen */}
+        <Route path="login" element={<ForwardTo to="/login" />} />
+        <Route path="signup" element={<ForwardTo to="/signup" />} />
         <Route element={<MobileGuard />}>
           <Route index element={<MobileHomePage />} />
           <Route path="language" element={<MobileLanguagePage />} />
