@@ -42,7 +42,7 @@ export function MobileGuard() {
   const { hasChosenLanguage } = useMobile();
   const location = useLocation();
   if (status === 'loading') return <Splash />;
-  if (status !== 'authenticated') return <Navigate to="/m/login" replace state={{ from: location }} />;
+  if (status !== 'authenticated') return <Navigate to="/login" replace state={{ from: location }} />;
   if (user?.mustChangePassword) return <Navigate to="/profile" replace state={{ forcePasswordChange: true }} />;
   if (!hasChosenLanguage && location.pathname !== '/m/language') return <Navigate to="/m/language" replace state={{ from: location, firstRun: true }} />;
   return <MobileLayout />;
